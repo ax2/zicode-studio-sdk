@@ -25,10 +25,16 @@ export function createStudioApp(command: string, view: () => ReactNode) {
     async refresh() { render(); },
     async setTarget() { render(); },
     destroy() {
-      root?.unmount();
+      // Unmount effects can synchronously open a new view on the same app.
+      const oldRoot = root;
+      const oldMount = mount;
       root = undefined;
-      mount?.remove();
       mount = undefined;
+      try {
+        oldRoot?.unmount();
+      } finally {
+        oldMount?.remove();
+      }
     },
   };
 }

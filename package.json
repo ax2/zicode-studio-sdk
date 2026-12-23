@@ -1,6 +1,6 @@
 {
   "name": "@zicode/studio-sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "studioContract": "1.0.0",
   "license": "MIT",
   "private": true,
