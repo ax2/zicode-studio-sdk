@@ -1,5 +1,54 @@
 # ZiCode Studio SDK
 
-[ZiCode Studio](https://github.com/ax2/zicode-studio-desktop) 与六个独立应用共用的第一方 SDK。这里维护应用生命周期、可复用的前端组件和版本化发布工具。宿主授权、凭据、原生执行及业务数据由桌面管理。
+[ZiCode Studio Desktop](https://github.com/ax2/zicode-studio-desktop) 与六个第一方应用共用的前端 SDK。生命周期、输入、编辑、搜索、工具和界面模块在这里维护。桌面和各应用独立选择已通过自身检查的发行版本。
 
-[接入与验收事项](https://github.com/ax2/zicode-studio-desktop/issues/1725) · [正式版本](https://github.com/ax2/zicode-studio-sdk/releases) · [MIT 许可证](LICENSE)
+[正式发布](https://github.com/ax2/zicode-studio-sdk/releases) · [发布检查](https://github.com/ax2/zicode-studio-sdk/actions/workflows/release.yml) · [接入记录](https://github.com/ax2/zicode-studio-desktop/issues/1725) · [MIT 许可](LICENSE)
+
+## 独立调试
+
+准备 Node.js 22、Bun 1.4.3 和 Git。首次安装需要访问依赖仓库。
+
+```sh
+git clone https://github.com/ax2/zicode-studio-sdk.git
+cd zicode-studio-sdk
+bun install --frozen-lockfile
+bun run dev
+```
+
+访问 [127.0.0.1:5190](http://127.0.0.1:5190/)。输入草稿，选中文字加粗，在左右容器间移动，再刷新和销毁。移动与刷新保留同一个 React 根，销毁后重新挂载创建新视图。可在 `core/index.ts` 和 `dev/main.tsx` 设置断点。页面只使用内存资料，不打开个人项目，不需要其他仓库、Tauri 或登录凭据。
+
+运行 `bun run verify` 完成类型检查、恢复与升级规则、实际调试服务、React 组件、示例构建与打包。测试使用临时目录和临时本机端口。只验证源码包可执行 `bun run pack`。
+
+## 谁负责哪些代码
+
+| 路径 | 职责 |
+| --- | --- |
+| [core](core/) | `createStudioApp` 与 `Invoke<Request>`，挂载、刷新、移动和释放 React 视图 |
+| [shared/frontend/src](shared/frontend/src/) | 共享编辑和界面组件、工具入口、结果展示、类型声明 |
+| [shared/public](shared/public/) | 公共翻译、跨应用导航、界面工具及与宿主通信的前端模块 |
+| [dev](dev/) | 调试页面与仅供类型检查的应用接口，不进发行包 |
+| [scripts/studio-sdk.mjs](scripts/studio-sdk.mjs) | 使用方的恢复程序。只按使用方批准的文件清单恢复文本 |
+| [scripts/upgrade.mjs](scripts/upgrade.mjs) | 七个使用方复用的升级操作。只修改版本锁，控制合并条件 |
+
+初始源码来自[桌面 f116fa9d](https://github.com/ax2/zicode-studio-desktop/tree/f116fa9d9454d37c26b9a0433788e49a68a8404b)，保留上游许可。应用特有的调试适配器、测试插件、第三方分发文件和具体业务留在使用方。原生窗口、文件与插件授权、账号凭据、进程执行由桌面提供。构建时只允许明确的外部入口，详见[打包脚本](scripts/pack.mjs)。工具预设的类型由工具应用提供，独立检查只接受透传。实际接口还要经过工具仓库和桌面仓库的类型与集成检查。
+
+## 版本和交付
+
+`package.json` 的 `version` 标识 SDK 发行版本，`studioContract` 表示应用与宿主使用的接口版本。兼容升级保留 `1.0.0` 合同。新增使用方必需的接口、改变已有含义或切换大版本需要显式协调适配器和应用版本。只有正式 GitHub Release 可供自动升级。
+
+1. 在独立分支完成变更、测试与版本号更新，合并通过检查的 PR。
+2. 等待主线验证成功。对已审核的主线提交创建与版本一致的新轻量标签 `vX.Y.Z` 并推送。保留已有标签和附件。
+3. Windows 工作流核对来源、版本和工作区，发布 `studio-sdk.json` 与 `studio-sdk.lock.json`。源码包只包含核心和共享文本模块，不包含依赖、开发脚本、测试数据或可执行程序。
+4. [桌面](https://github.com/ax2/zicode-studio-desktop)、[博客](https://github.com/ax2/zicode-studio-blog)、[浏览器](https://github.com/ax2/zicode-studio-browser)、[邮件](https://github.com/ax2/zicode-studio-mail)、[备忘](https://github.com/ax2/zicode-studio-notes)、[视觉中心](https://github.com/ax2/zicode-studio-visual-assets)、[工具](https://github.com/ax2/zicode-tools)各自运行 `studio-sdk.yml`，每六小时轮询，也可以从 main 手动触发。接收新版 SDK 不会给应用打标签或发布桌面安装包。
+
+## 使用方如何恢复
+
+`studio-sdk.lock.json` 固定版本、接口合同、提交和源码包 SHA-256。`studio-sdk.files.json` 记录本仓库路径和上游模块的映射。安装和构建按锁恢复。`bun run sdk:restore` 可以单独执行，`bun run sdk:verify` 只读检查已有内容。缓存位于 `.cache/studio-sdk`，相同摘要无需重复下载。离线首次恢复可以通过环境变量 `STUDIO_SDK_ARCHIVE` 指定已下载的同版 JSON 文件，摘要和身份检查仍会执行。
+
+使用方必须忽略映射中的目标路径。新增、删除或改名需在相应仓库审核映射、忽略规则和适配器。恢复前会检查所有文件，发现本地编辑时停止。先把改动保存在 SDK 分支。要回到旧版，在使用方还原升级 PR 并重新按锁恢复。需要暂停自动升级时先暂停该仓库的升级工作流。
+
+## 自动合并边界
+
+使用方将复用的 [GitHub Action](action.yml) 固定在已审查的提交。写入任务只访问公开发布信息和仓库元数据，不检出应用分支、不安装依赖、不运行候选代码。验证任务使用只读令牌。工作流根据主线和目标锁生成分支，仅对原始机器人 PR 的指定检查放行。提交、父提交、变更路径、内容、检查清单和审核均需匹配。只有应用仓库中专用于标签的 `publish` 可以跳过。其他检查失败或主线推进时保留原版本。已人工关闭的同一提案不会被强行重开。
+
+`scripts/studio-sdk.mjs` 是安装协议的唯一维护源。使用方保存协议的固定副本，保证首次安装和离线校验不执行远程脚本。修改安装协议或有写权限的 Action 必须单独审核并显式更新使用方，普通版本升级不会替换这些程序。

@@ -1,0 +1,8 @@
+name: Upgrade a ZiCode Studio SDK lock
+description: Verify a public SDK release and merge only a checked lock-only pull request.
+runs:
+  using: composite
+  steps:
+    - name: Verify SDK, propose lock, and require current PR checks
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/scripts/upgrade.mjs"

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Studio SDK · 独立调试</title>
+</head>
+<body>
+  <main>
+    <header><strong>ZiCode Studio</strong><span id="version"></span></header>
+    <h1>应用生命周期</h1>
+    <p>编辑草稿，然后切换容器。移动或刷新应保留输入，销毁后重新挂载应恢复初始内容。</p>
+    <nav aria-label="生命周期操作">
+      <button id="move">移到右侧</button><button id="refresh">刷新视图</button>
+      <button id="reset">销毁应用</button>
+    </nav>
+    <div class="grid">
+      <section><h2>容器 A</h2><div id="a" class="slot"></div></section>
+      <section><h2>容器 B</h2><div id="b" class="slot"></div></section>
+    </div>
+    <output aria-live="polite"></output>
+  </main>
+  <script type="module" src="/dev/main.tsx"></script>
+</body>
+</html>
