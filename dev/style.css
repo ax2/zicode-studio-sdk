@@ -1,0 +1,24 @@
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #152d34; background: #f6f8f7 }
+main { margin: auto; max-width: 1000px; padding: 6vh 5vw }
+header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+header { justify-content: space-between; border-bottom: 1px solid #c9d7d7; padding-bottom: 18px }
+header span, output { font: 14px/1.6 ui-monospace, monospace; color: #216259 }
+h1 { font-size: clamp(26px, 4vw, 38px); margin: 1em 0 4px; letter-spacing: -.035em }
+p, small { color: #4f6366; margin: 0 0 24px }
+button, textarea { font: inherit; border: 1px solid #bececc; border-radius: 8px; background: white; padding: 8px 16px; color: inherit }
+button { cursor: pointer; font-size: 15px }
+button:disabled { opacity: .55; cursor: default }
+button:not(:disabled):hover { border-color: #096859; box-shadow: 0 0 0 1px #096859 }
+button:focus-visible, textarea:focus { outline: 3px solid #1a8f88; outline-offset: 3px }
+#move { background: #095f58; color: white; border-color: transparent }
+#reset { color: #9b3a27 }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 26px 0 18px }
+h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; color: #536568 }
+.slot { height: calc(100% - 32px); border: 1px solid #99b7b1; background: white; border-radius: 12px; padding: 22px }
+.slot:empty { min-height: 130px; display: grid; place-items: center; border-style: dashed; background: #edf2f1 }
+.slot:empty::before { content: "空容器"; color: #536568 }
+label { font-weight: 600 }
+textarea { display: block; resize: vertical; width: 100%; padding: 12px; background: #fbfcfc; margin: 10px 0 16px }
+small { margin-left: 16px }
+@media(max-width: 680px) { .grid { grid-template-columns: 1fr } main { padding-top: 4vh } }

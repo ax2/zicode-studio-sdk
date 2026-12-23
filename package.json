@@ -1,0 +1,32 @@
+{
+  "name": "@zicode/studio-sdk",
+  "version": "1.0.0",
+  "studioContract": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": "./core/index.ts",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5190 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs && node node_modules/vitest/vitest.mjs run",
+    "build": "vite build",
+    "pack": "node scripts/pack.mjs",
+    "verify": "bun run typecheck && bun run test && bun run build && bun run pack"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "esbuild": "0.25.12",
+    "jsdom": "26.1.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "typescript": "7.0.2",
+    "vite": "6.4.1",
+    "vitest": "3.2.4"
+  }
+}
