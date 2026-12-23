@@ -47,6 +47,29 @@ describe("first-party host contract", () => {
     expect(a.textContent).toBe("host");
   });
 
+  it("keeps the replacement mounted when an effect reopens the app during disposal", async () => {
+    const before = document.createElement("main"), after = document.createElement("aside");
+    document.body.append(before, after);
+    let label = "first";
+    function Original() {
+      useEffect(() => () => app.renderContent(after), []);
+      return <span>original</span>;
+    }
+    const app = createStudioApp("reopen", () => label === "first" ? <Original /> : <b>{label}</b>);
+    await act(async () => app.renderContent(before));
+    expect(before.textContent).toBe("original");
+    label = "reopened";
+    await act(async () => app.destroy());
+    expect(before.childNodes).toHaveLength(0);
+    expect(after.textContent).toBe("reopened");
+    expect(document.querySelectorAll(".plugin-app-mount")).toHaveLength(1);
+    label = "still live";
+    await act(async () => app.refresh());
+    expect(after.textContent).toBe("still live");
+    act(() => { app.destroy(); app.destroy(); });
+    expect(after.childNodes).toHaveLength(0);
+  });
+
   it("keeps simultaneous application roots independent", async () => {
     const a = createStudioApp("one", () => "A"), b = createStudioApp("two", () => "B");
     await act(async () => { a.renderContent(document.body); b.renderContent(document.body); });
