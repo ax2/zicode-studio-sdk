@@ -1,5 +1,7 @@
 # ZiCode Studio SDK
 
+[开发计划](docs/PLAN.md) · [跨机交接](docs/HANDOFF.md) · [开放事项](https://github.com/ax2/zicode-studio-sdk/issues) · [待评审改动](https://github.com/ax2/zicode-studio-sdk/pulls)
+
 [ZiCode Studio Desktop](https://github.com/ax2/zicode-studio-desktop) 与六个第一方应用共用的前端 SDK。生命周期、输入、编辑、搜索、工具和界面模块在这里维护。桌面和各应用独立选择已通过自身检查的发行版本。
 
 [正式发布](https://github.com/ax2/zicode-studio-sdk/releases) · [发布检查](https://github.com/ax2/zicode-studio-sdk/actions/workflows/release.yml) · [接入记录](https://github.com/ax2/zicode-studio-desktop/issues/1725) · [MIT 许可](LICENSE)
