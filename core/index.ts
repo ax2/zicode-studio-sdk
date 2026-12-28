@@ -3,6 +3,40 @@ import { createRoot, type Root } from "react-dom/client";
 
 // The host owns the container. An app owns exactly one movable child and root.
 export type Invoke<Request> = <T>(request: Request) => Promise<T>;
+
+/** Optional, app-scoped host service. No credentials or endpoint configuration. */
+export type StudioModelRef = Readonly<{ provider: string; modelId: string }>;
+export type StudioModel = StudioModelRef & Readonly<{
+  name: string;
+  supportsImages: boolean;
+  fingerprint: string;
+}>;
+export type StudioModelList = Readonly<{
+  revision: string;
+  models: readonly StudioModel[];
+  selection: StudioModelRef | null;
+  effective: StudioModel | null;
+}>;
+export interface StudioModels {
+  openSettings(): void;
+  load(): Promise<StudioModelList>;
+  /** A null selection follows the Studio default for this scene. */
+  select(selection: StudioModelRef | null, revision: string): Promise<StudioModelList>;
+  /** Call after the user reviews the destination and content and chooses Send. */
+  request(input: {
+    prompt: string;
+    revision: string;
+    fingerprint: string;
+    confirmed: true;
+    signal?: AbortSignal;
+  }): Promise<{
+    text: string;
+    model: StudioModel;
+    inherited: boolean;
+    usage: Partial<Record<"input" | "output" | "totalTokens", number>>;
+  }>;
+}
+
 export function createStudioApp(command: string, view: () => ReactNode) {
   let root: Root | undefined;
   let mount: HTMLElement | undefined;
