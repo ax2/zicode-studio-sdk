@@ -14,6 +14,9 @@ const revision = git("rev-parse", "HEAD");
 if (process.env.GITHUB_REF_TYPE === "tag") {
   assert.equal(process.env.GITHUB_SHA, revision, "Unexpected release commit");
   assert.equal(process.env.GITHUB_REF_NAME, "v" + version, "Stable tag and SDK version must agree");
+  const ref = "refs/tags/v" + version;
+  assert.equal(git("cat-file", "-t", ref), "commit", "Consumers require a lightweight SDK tag");
+  assert.equal(git("rev-parse", ref), revision, "SDK tag must point directly at HEAD");
   assert.equal(git("status", "--porcelain"), "", "Release requires a clean checkout");
 }
 
@@ -42,7 +45,7 @@ await build({
 });
 const meta = { format: 1, id, version, contract, revision };
 const files = Object.fromEntries([...paths, "core/package.json"].sort().map(path => [path, path === "core/package.json"
-  ? JSON.stringify({ name: id, version, studioContract: contract, private: true, exports: "./index.ts", peerDependencies }, null, 2) + "\n"
+  ? JSON.stringify({ name: id, version, studioContract: contract, private: true, type: "module", exports: "./index.ts", peerDependencies }, null, 2) + "\n"
   : read(path)]));
 const bytes = Buffer.from(JSON.stringify({ ...meta, files }) + "\n");
 const lock = { ...meta, sha256: hash(bytes) };
