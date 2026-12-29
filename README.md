@@ -6,6 +6,10 @@
 
 [正式发布](https://github.com/ax2/zicode-studio-sdk/releases) · [发布检查](https://github.com/ax2/zicode-studio-sdk/actions/workflows/release.yml) · [接入记录](https://github.com/ax2/zicode-studio-desktop/issues/1725) · [MIT 许可](LICENSE)
 
+## 本地共享设置
+
+开发服务器和独立工作台使用 studioSettingsPlugin(app) 或 studioSettingsHandler(app)，仅在 127.0.0.1 提供同源只读接口。应用在初始化时用 loadStudioSettings() 获取主题、语言、默认模型、自己的选择与实际可用模型，打开 showStudioSettings() 时重新读取。未提供发送、配置写入或密钥访问。旧版仅显示已保存的引用，不推断可用性。配置缺失或损坏时继续独立运行。ZICODE_STUDIO_SCENE 默认 programming，ZICODE_STUDIO_SETTINGS_ROOT 可指定隔离用户的 system 目录。
+
 ## 独立调试
 
 准备 Node.js 22、Bun 1.4.3 和 Git。首次安装需要访问依赖仓库。

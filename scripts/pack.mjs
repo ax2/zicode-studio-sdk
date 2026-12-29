@@ -32,8 +32,10 @@ if (process.env.GITHUB_REF_TYPE === "tag") {
 
 // Build each module, including those loaded only by a host. The following
 // imports are provided by the host, never packaged samples or user data.
+const server = "shared/public/standalone-settings-server.js";
+await build({ entryPoints: [server], write: false, platform: "node", format: "esm", bundle: true });
 await build({
-  entryPoints: paths.filter(p => !p.endsWith(".d.ts")), write: false, bundle: true,
+  entryPoints: paths.filter(p => p !== server && !p.endsWith(".d.ts")), write: false, bundle: true,
   outdir: "dist/checked", format: "esm", platform: "browser", jsx: "automatic",
   external: ["react", "react-dom", "i18n", "./shared/public/locales/zh-CN/index.js",
     "./shared/public/vendor/remend.js", "./shared/public/native/react/tool-center.js"],
