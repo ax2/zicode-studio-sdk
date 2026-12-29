@@ -53,7 +53,7 @@ bun run dev
 `package.json` 的 `version` 标识 SDK 发行版本，`studioContract` 表示应用与宿主使用的接口版本。兼容升级保留 `1.0.0` 合同。新增使用方必需的接口、改变已有含义或切换大版本需要显式协调适配器和应用版本。只有正式 GitHub Release 可供自动升级。
 
 1. 在独立分支完成变更、测试与版本号更新，合并通过检查的 PR。
-2. 等待主线验证成功。对已审核的主线提交创建与版本一致的新轻量标签 `vX.Y.Z` 并推送。保留已有标签和附件。
+2. 等待主线验证成功。对已审核的主线提交创建与版本一致的新轻量标签 `vX.Y.Z` 并推送。正式 SDK 标签可用 `git tag --no-sign vX.Y.Z <commit>` 创建。发布前校验 Git 对象必须为 commit。保留已有标签和附件。用于桌面 Dev 冻结的附注标签仍按原约定单独创建。
 3. Windows 工作流核对来源、版本和工作区，发布 `studio-sdk.json` 与 `studio-sdk.lock.json`。源码包只包含核心和共享文本模块，不包含依赖、开发脚本、测试数据或可执行程序。
 4. [桌面](https://github.com/ax2/zicode-studio-desktop)、[博客](https://github.com/ax2/zicode-studio-blog)、[浏览器](https://github.com/ax2/zicode-studio-browser)、[邮件](https://github.com/ax2/zicode-studio-mail)、[备忘](https://github.com/ax2/zicode-studio-notes)、[视觉中心](https://github.com/ax2/zicode-studio-visual-assets)、[工具](https://github.com/ax2/zicode-tools)各自运行 `studio-sdk.yml`，每六小时轮询，也可以从 main 手动触发。接收新版 SDK 不会给应用打标签或发布桌面安装包。
 
