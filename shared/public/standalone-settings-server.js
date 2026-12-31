@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const apps = ["blog", "browser", "mail", "notes", "tools", "visual-assets"];
 const themes = ["night", "dawn", "midnight", "clean", "terracotta", "sage"];
-const label = value => typeof value === "string" && value.length > 0 && value.length <= 256 && !/[\x00-\x1f]/.test(value);
+const label = value => typeof value === "string" && value.length > 0 && value.length <= 256 && Array.from(value).every(c => c.charCodeAt(0) >= 32);
 const ref = x => label(x?.provider) && label(x?.modelId) ? { provider: x.provider, modelId: x.modelId } : null;
 
 async function json(path) {
@@ -261,7 +261,7 @@ export async function requestAppModel(app, kind, params, root, scene = process.e
     const current=await readStudioSettings(app,root,scene);
     const model = current.resolved?.[kind];
     if (!model || current.preferences.revision !== prefs.revision ||
-        (kind !== "text" && !(kind === "image" && app === "blog"))) fail();
+        (kind !== "text" && !(kind === "image" && ["blog","visual-assets"].includes(app)))) fail();
     const result = await askDesktop(dir, scene, app, model, params, kind);
     if (appPreferences(dir, app).revision !== prefs.revision) fail();
     return result;
@@ -284,9 +284,10 @@ async function askDesktop(dir, scene, app, model, params, kind) {
   const writing = !raster && params.prompt.startsWith("Write a blog draft in Markdown.");
   if (app === "blog" && !raster && !writing &&
       !params.prompt.startsWith("Return only JSON for an original 1600x900 editorial vector illustration.")) fail();
-  const intent = app === "blog" ? { raster, writing } : { app };
+  const intent = app === "blog" ? { raster, writing } : { app, ...(raster && { raster }) };
   const peer = await json(join(dir,"..","blog-art-v1.json"));
-  if ((app !== "blog" && peer.appTextV1 !== true) || peer.scene !== scene ||
+  if ((app === "visual-assets" && raster && peer.visualImageV1 !== true) ||
+      (app !== "blog" && peer.appTextV1 !== true) || peer.scene !== scene ||
       ![peer.id,peer.proof,peer.client].every(s=>typeof s==="string" && /^[0-9a-f-]{36}$/.test(s))) fail();
   return new Promise((resolve,reject)=>{
     const socket=createConnection("\\\\.\\pipe\\zicode-blog-art-"+peer.id);
@@ -320,7 +321,13 @@ async function preferenceCommand(req, app) {
   const length = Number(req.headers["content-length"]);
   if (!Number.isSafeInteger(length) || length < 2 || length > 256 * 1024 || req.headers["content-type"] !== "application/json") fail();
   const parts = [];
-  for await (const part of req) parts.push(part);
+  let size = 0;
+  for await (const part of req) {
+    size += part.length;
+    if (size > length) fail();
+    parts.push(part);
+  }
+  if (size !== length) fail();
   const data = JSON.parse(Buffer.concat(parts).toString());
   const scene = process.env.ZICODE_STUDIO_SCENE || "programming";
   const dir = locationFor(null, scene);

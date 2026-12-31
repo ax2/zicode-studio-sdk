@@ -129,7 +129,7 @@ export function openModelPreferences(bridge:Bridge) {
     }
     select.onchange=refresh;refresh();
     body.append(custom,save);
-    if(kind!=="text" && !(kind==="image" && state.app==="blog"))body.append(el("p",tr("此用途仅保存选择，执行需要应用适配。","Saves the choice. Execution requires an app adapter.")));
+    if(kind!=="text" && !(kind==="image" && (state.app==="blog" || state.app==="visual-assets")))body.append(el("p",tr("此用途仅保存选择，执行需要应用适配。","Saves the choice. Execution requires an app adapter.")));
     save.onclick=async()=>{
       const target=available.find(m=>identifier(m)===select.value);
       const choice:Choice=target?{ mode:"studio",provider:target.provider,modelId:target.modelId }
