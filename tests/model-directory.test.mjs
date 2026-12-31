@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createServer } from "node:http";
+import { createServer as pipeServer } from "node:net";
+import { createHash, randomUUID } from "node:crypto";
+import { readStudioSettings, requestAppModel } from "../shared/public/standalone-settings-server.js";
 import { once } from "node:events";
 import { aliasDirectory, describeModels, appPreferences, resolveModel, modelKinds, studioSettingsHandler } from "../shared/public/standalone-settings-server.js";
 
@@ -73,4 +76,33 @@ test("standalone local completion needs approval and an unchanged fingerprint, e
   assert.equal((await post("model-preferences",{...req,confirmed:true,expectedModelFingerprint:"wrong"})).ok,false);
   const out=await (await post("model-preferences",{...req,confirmed:true})).json();
   assert.equal(out.text,"ok");assert.equal(count,1);
+});
+
+test("visual rendering requires a matching desktop, image capability and app identity",
+  {skip:process.platform !== "win32"}, async t => {
+  const root=fixture(t),scene="example",app="visual-assets";
+  const dir=join(root,"scenes",createHash("sha256").update(scene).digest("hex").slice(0,32));
+  mkdirSync(dir,{recursive:true});
+  const model={provider:"example",modelId:"image",alias:"Ink",name:"Ink",primary:true,kind:"image",fingerprint:"f".repeat(64)};
+  writeFileSync(join(dir,"standalone-settings.json"),JSON.stringify({version:1,scene,theme:"night",locale:"en",
+    catalog:{bindings:{[app]:{selection:null}},models:[],blogImage:{models:[model],selection:null}}}));
+  const state=await readStudioSettings(app,root,scene);
+  const peer={scene,appTextV1:true,id:randomUUID(),proof:randomUUID(),client:randomUUID()};
+  const file=join(dir,"blog-art-v1.json");
+  const request={confirmed:true,prompt:"lake",expectedRevision:state.preferences.revision,expectedModelFingerprint:model.fingerprint};
+  let sent;
+  const png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+  const server=pipeServer(socket=>{
+    socket.write(peer.proof+"\n");
+    socket.once("data",chunk=>{sent=JSON.parse(chunk);socket.end(JSON.stringify({text:png})+"\n");});
+  });
+  server.listen("\\\\.\\pipe\\zicode-blog-art-"+peer.id);
+  await once(server,"listening");
+  t.after(()=>server.close());
+  writeFileSync(file,JSON.stringify(peer));
+  await assert.rejects(requestAppModel(app,"image",request,root,scene));
+  assert.equal(sent,undefined);
+  writeFileSync(file,JSON.stringify({...peer,visualImageV1:true}));
+  assert.equal((await requestAppModel(app,"image",request,root,scene)).text,png);
+  assert.deepEqual(sent,{client:peer.client,app,raster:true,fingerprint:model.fingerprint,prompt:"lake"});
 });
