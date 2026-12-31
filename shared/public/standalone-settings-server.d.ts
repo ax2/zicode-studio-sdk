@@ -1,0 +1,11 @@
+export type Kind = "text"|"image"|"video"|"multimodal"|"embedding"|"audio"|"rerank";
+type Ref = {provider:string;modelId:string};
+type Alias = Ref & {alias:string;kind:Kind;primary:boolean};
+type Model = Ref & {name:string;fingerprint:string;supportsImages:boolean;kind:Kind;alias?:string;primary?:boolean};
+type Choice = ({mode:"studio"} & Ref) | {mode:"local";modelId:string;alias:string;endpoint:string} | {mode:"default"|"vector"};
+export const modelKinds: Kind[];
+export function aliasDirectory(root:string, change?:unknown):{revision:string;entries:Alias[]};
+export function describeModels(models:unknown, entries:Alias[], image?:boolean):Model[];
+export function appPreferences(root:string,app:string,change?:unknown):{revision:string;choices:Partial<Record<Kind,Choice>>};
+export function resolveModel(kind:Kind,models:Model[],choice?:Choice,fallback?:unknown,legacy?:unknown):Model|null;
+export function localCompletion(choice:Choice,kind:Kind,params:unknown,key?:unknown):Promise<{text:string;model:Model;inherited:false;usage:object}>;
