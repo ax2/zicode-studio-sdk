@@ -8,6 +8,9 @@ export type Invoke<Request> = <T>(request: Request) => Promise<T>;
 export type StudioModelRef = Readonly<{ provider: string; modelId: string }>;
 export type StudioModel = StudioModelRef & Readonly<{
   name: string;
+  alias?: string;
+  kind?: "text" | "image" | "video" | "multimodal" | "embedding" | "audio" | "rerank";
+  primary?: boolean;
   supportsImages: boolean;
   fingerprint: string;
 }>;
@@ -19,6 +22,7 @@ export type StudioModelList = Readonly<{
 }>;
 export interface StudioModels {
   openSettings(): void;
+  readonly imageV1?: StudioModels;
   load(): Promise<StudioModelList>;
   /** A null selection follows the Studio default for this scene. */
   select(selection: StudioModelRef | null, revision: string): Promise<StudioModelList>;

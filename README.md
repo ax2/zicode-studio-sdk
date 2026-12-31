@@ -8,7 +8,13 @@
 
 ## 本地共享设置
 
-开发服务器和独立工作台使用 studioSettingsPlugin(app) 或 studioSettingsHandler(app)，仅在 127.0.0.1 提供同源只读接口。应用在初始化时用 loadStudioSettings() 获取主题、语言、默认模型、自己的选择与实际可用模型，打开 showStudioSettings() 时重新读取。未提供发送、配置写入或密钥访问。旧版仅显示已保存的引用，不推断可用性。配置缺失或损坏时继续独立运行。ZICODE_STUDIO_SCENE 默认 programming，ZICODE_STUDIO_SETTINGS_ROOT 可指定隔离用户的 system 目录。
+开发服务器和独立工作台使用 studioSettingsPlugin(app) 或 studioSettingsHandler(app)，仅在 127.0.0.1 提供同源接口。loadStudioSettings() 读取主题、语言、默认模型和本应用选择。showStudioSettings() 只允许保存本应用的选择，不能修改 Studio 目录。旧宿主缺少快照时不推断共享模型可用性。ZICODE_STUDIO_SCENE 默认 programming，ZICODE_STUDIO_SETTINGS_ROOT 可指定隔离用户的 system 目录。
+
+## 模型别名与独立配置（1.1）
+
+Studio 按场景维护文本、图像、视频、多模态、向量、音频和重排目录。每类可以有多个别名，至多一个首选。应用默认跟随同类首选，文本还可以继承 Studio 的默认对话模型。旧应用显式选择继续生效，直到用户切回跟随。选择别名时保存提供方与模型 ID，改名不会切换目标，隐藏或失效会阻止调用。
+
+独立调试可使用 standaloneModels()，博客可再注入 standaloneModels("image") 作为 imageV1。Windows 上请求共享模型需桌面在线并逐次批准。本应用也可以选兼容 OpenAI 的独立服务，地址限 HTTPS 或本机回环。仅保存别名、地址和模型 ID，密钥只留在本次服务进程或窗口内，重启或重存需要重新输入。请勿在地址里填密钥。每种用途保存一项选择，切换到共享会替换原独立配置。目录选择不自动开通调用能力，具体功能仍由应用及宿主适配。
 
 ## 独立调试
 
@@ -29,7 +35,7 @@ bun run dev
 
 桌面给博客、浏览器、邮件、备忘、视觉中心和工具中心的入口注入可选的 `models?: StudioModels`。旧宿主和独立调试页可以省略此能力。未提供时应保留输入并提示当前环境不可用，独立示例可以显式注入内存样例。应用不需要创建对话，也不接触凭据或模型渠道文件。
 
-- `load()` 只读取当前场景的公开模型目录、本应用选择和生效模型。目录为空时通过 `openSettings()` 进入桌面模型设置。
+- `load()` 只读取当前场景的公开模型目录、本应用选择和生效模型。目录为空时通过 `openSettings()` 进入本应用的模型设置。
 - `select(choice, revision)` 只修改当前应用。传入 `null` 恢复跟随默认模型。切换工作区、场景或收到配置变更错误时重新加载，不能静默改用其他模型。
 - 仅在用户核对内容、模型和发送范围并明确选择发送后调用 `request`。传入所审核的 `revision`、生效模型的 `fingerprint`、`prompt`、`confirmed: true` 及 `AbortSignal`。退出页面时中止请求，丢弃过期结果，不自动重试。模型文本按非可信内容展示。
 
